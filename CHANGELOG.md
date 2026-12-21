@@ -7,6 +7,13 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 Standardise files with files in sous-chefs/repo-management
 Standardise files with files in sous-chefs/repo-management
 
+## [5.0.2](https://github.com/sous-chefs/vagrant/compare/v5.0.1...v5.0.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* install signed Vagrant RPMs on Fedora 45 and later ([b68506b](https://github.com/sous-chefs/vagrant/commit/b68506bfba5410482b5a03aba8612dd26a15bbda))
+
 ## [5.0.1](https://github.com/sous-chefs/vagrant/compare/v5.0.0...v5.0.1) (2026-07-09)
 
 
