@@ -94,6 +94,26 @@ action_class do
     end
   end
 
+  def signed_fedora_package?
+    platform_family?('fedora') && node['platform_version'].to_i >= 45 &&
+      !new_resource.appimage && !new_resource.url && !new_resource.checksum
+  end
+
+  def install_signed_fedora_package
+    return unless install?
+
+    configure_platform_ca_bundle
+    execute 'install signed Vagrant RPM' do
+      command [
+        'dnf', '-y', '--disablerepo=*',
+        '--repofrompath=vagrant-hashicorp,https://rpm.releases.hashicorp.com/fedora/$releasever/$basearch/stable',
+        '--setopt=vagrant-hashicorp.gpgcheck=1',
+        '--setopt=vagrant-hashicorp.gpgkey=https://rpm.releases.hashicorp.com/gpg',
+        'install', "vagrant-#{new_resource.version}-1.x86_64"
+      ]
+    end
+  end
+
   def rhel(pkg_uri, pkg_file, pkg_checksum)
     if install?
       configure_platform_ca_bundle
@@ -164,12 +184,14 @@ action :install do
   @appimage_file = new_resource.appimage_file
   @linux_install_dir = ::File.dirname(new_resource.appimage_file)
   vagrant_url = new_resource.url || vagrant_package_uri
-  vagrant_checksum = new_resource.checksum || vagrant_sha256sum
+  vagrant_checksum = new_resource.checksum || vagrant_sha256sum unless signed_fedora_package?
   vagrant_rpm = "#{Chef::Config[:file_cache_path]}/vagrant.rpm"
   vagrant_deb = "#{Chef::Config[:file_cache_path]}/vagrant.deb"
   vagrant_generic = "#{Chef::Config[:file_cache_path]}/vagrant.zip"
 
-  if @appimage
+  if signed_fedora_package?
+    install_signed_fedora_package
+  elsif @appimage
     linux(vagrant_url, vagrant_generic, vagrant_checksum)
 
   elsif platform_family?('debian')

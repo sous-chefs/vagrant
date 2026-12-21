@@ -10,7 +10,7 @@ Installs or removes Vagrant and can install a list of Vagrant plugins after the 
 ## Properties
 
 * `checksum` - String or nil, default `nil`. SHA256 checksum for the downloaded package.
-* `url` - String or nil, default `nil`. Package URL. When unset, the cookbook builds the HashiCorp release URL.
+* `url` - String or nil, default `nil`. Package URL. By default Fedora 45 and later use the signed RPM from the HashiCorp repository for the install transaction only. DNF imports the HashiCorp package signing key. Explicit URLs or checksums retain the direct download path and require an RPM trusted by the host.
 * `version` - String, default `'2.4.9'`. Vagrant version to install.
 * `appimage` - true or false, default `false`. Install the generic Linux zip/AppImage artifact.
 * `appimage_file` - String, default `'/usr/local/bin/vagrant'`. AppImage install path.

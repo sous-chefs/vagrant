@@ -25,6 +25,33 @@ describe 'vagrant' do
     it { is_expected.to delete_file("#{Chef::Config[:file_cache_path]}/vagrant.deb") }
   end
 
+  context 'on Fedora 45' do
+    platform 'fedora'
+    automatic_attributes['platform_version'] = '45'
+
+    recipe do
+      vagrant 'Vagrant'
+    end
+
+    it 'installs the requested version from HashiCorp with signature checks enabled' do
+      is_expected.to run_execute('install signed Vagrant RPM').with(
+        command: array_including('--setopt=vagrant-hashicorp.gpgcheck=1', 'vagrant-2.4.9-1.x86_64')
+      )
+    end
+
+    context 'with a custom package' do
+      recipe do
+        vagrant 'Vagrant' do
+          url 'https://example.test/vagrant.rpm'
+          checksum 'abc123'
+        end
+      end
+
+      it { is_expected.not_to run_execute('install signed Vagrant RPM') }
+      it { is_expected.to create_remote_file("#{Chef::Config[:file_cache_path]}/vagrant.rpm").with(source: 'https://example.test/vagrant.rpm', checksum: 'abc123') }
+    end
+  end
+
   context 'with plugins' do
     recipe do
       vagrant 'Vagrant' do
